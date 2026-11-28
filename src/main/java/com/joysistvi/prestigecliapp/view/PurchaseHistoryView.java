@@ -31,6 +31,7 @@ public class PurchaseHistoryView {
             System.out.println("  [5] Find by Purchase Reference");
             System.out.println("  [6] Find by Purchase Type");
             System.out.println("  [7] Update Purchase Status");
+            System.out.println("  [8] Delete Purchase History");
             System.out.println();
             System.out.println("  [0] Back");
             System.out.println();
@@ -46,6 +47,7 @@ public class PurchaseHistoryView {
                 case 5 -> promptFindByPurchaseReference();
                 case 6 -> promptFindByPurchaseType();
                 case 7 -> promptUpdateStatus();
+                case 8 -> promptDelete();
                 case 0 -> {
                     return;
                 }
@@ -54,6 +56,12 @@ public class PurchaseHistoryView {
 
             pressEnterToContinue();
         }
+    }
+
+    public void displayByCardId(int membershipCardId) {
+        printTable("----- My Purchase History -----",
+                phService.findByMembershipCardId(membershipCardId),
+                "No purchase history found.");
     }
 
     public void displayAll() {
@@ -68,14 +76,14 @@ public class PurchaseHistoryView {
         System.out.print("Enter purchase reference: ");
         String purchaseReference = scanner.nextLine();
 
-        System.out.print("Enter purchase type: ");
-        String purchaseType = scanner.nextLine();
+        System.out.print("Enter purchase type (CLASS/PERSONAL_TRAINING/MEMBERSHIP): ");
+        String purchaseType = scanner.nextLine().trim().toUpperCase();
 
         int itemId = promptForInt("Enter item ID: ");
         double amount = promptForDouble("Enter amount: ");
 
-        System.out.print("Enter purchase status: ");
-        String status = scanner.nextLine();
+        System.out.print("Enter purchase status (PENDING/COMPLETED/FAILED/CANCELLED/REFUNDED): ");
+        String status = scanner.nextLine().trim().toUpperCase();
 
         PurchaseHistory purchaseHistory = new PurchaseHistory(
                 membershipCardId,
@@ -129,8 +137,8 @@ public class PurchaseHistoryView {
     }
 
     private void promptFindByPurchaseType() {
-        System.out.print("Enter purchase type: ");
-        String purchaseType = scanner.nextLine();
+        System.out.print("Enter purchase type (CLASS/PERSONAL_TRAINING/MEMBERSHIP): ");
+        String purchaseType = scanner.nextLine().trim().toUpperCase();
 
         printTable("----- Purchase History by Type -----",
                 phService.findByPurchaseType(purchaseType),
@@ -142,13 +150,32 @@ public class PurchaseHistoryView {
 
         int id = promptForInt("Enter purchase history ID: ");
 
-        System.out.print("Enter new purchase status: ");
-        String status = scanner.nextLine();
+        System.out.print("Enter new purchase status (PENDING/COMPLETED/FAILED/CANCELLED/REFUNDED): ");
+        String status = scanner.nextLine().trim().toUpperCase();
 
         if (phService.updateStatus(id, status)) {
             System.out.println("Purchase status updated successfully!");
         } else {
             System.out.println("Failed to update purchase status.");
+        }
+    }
+
+    private void promptDelete() {
+        displayAll();
+
+        int id = promptForInt("Enter purchase history ID to delete: ");
+
+        System.out.print("Are you sure? This cannot be undone. (Y/N): ");
+
+        if (!"Y".equalsIgnoreCase(scanner.nextLine().trim())) {
+            System.out.println("Delete cancelled.");
+            return;
+        }
+
+        if (phService.deleteById(id)) {
+            System.out.println("Purchase history deleted.");
+        } else {
+            System.out.println("Failed to delete purchase history.");
         }
     }
 
@@ -160,15 +187,15 @@ public class PurchaseHistoryView {
             return;
         }
 
-        System.out.printf("%-5s | %-12s | %-22s | %-20s | %-8s | %-12s | %-12s%n",
-                "ID", "Card ID", "Reference", "Type", "Item ID", "Amount", "Status");
+        System.out.printf("%-5s | %-20s | %-22s | %-20s | %-8s | %-12s | %-12s%n",
+                "ID", "Member", "Reference", "Type", "Item ID", "Amount", "Status");
 
-        System.out.println("-".repeat(110));
+        System.out.println("-".repeat(115));
 
         for (PurchaseHistory purchase : list) {
-            System.out.printf("%-5d | %-12d | %-22s | %-20s | %-8d | %-12.2f | %-12s%n",
+            System.out.printf("%-5d | %-20s | %-22s | %-20s | %-8d | %-12.2f | %-12s%n",
                     purchase.getId(),
-                    purchase.getMembershipCardId(),
+                    purchase.getMemberName() != null ? purchase.getMemberName() : "Card #" + purchase.getMembershipCardId(),
                     purchase.getPurchaseReference(),
                     purchase.getPurchaseType(),
                     purchase.getItemId(),
@@ -176,7 +203,7 @@ public class PurchaseHistoryView {
                     purchase.getStatus());
         }
 
-        System.out.println("-".repeat(110));
+        System.out.println("-".repeat(115));
     }
 
     private int promptForInt(String msg) {

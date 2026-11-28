@@ -6,15 +6,17 @@ import java.util.List;
 
 public interface SubscribedMemberRepository {
 
-    public List<SubscribedMember> findAll();
-    public SubscribedMember findById(int id);
-    public List<SubscribedMember> findByUserId(int userId);
-    public List<SubscribedMember> findByMembershipPlanId(int membershipPlanId);
-    public boolean add(SubscribedMember subscribedMember);
-    public boolean save(SubscribedMember subscribedMember);
-    public boolean remove(int id);
-    public boolean archive(int id);
-    public boolean restore(int id);
-    public boolean updateStatus(int id, String status);
+    List<SubscribedMember> findAllActive();
+    List<SubscribedMember> findAllArchived();
+    SubscribedMember findById(int id);
+    List<SubscribedMember> findByUserId(int userId);
+    List<SubscribedMember> findByMembershipPlanId(int membershipPlanId);
+    List<SubscribedMember> search(String keyword);
+    boolean save(SubscribedMember subscribedMember);
+    boolean update(SubscribedMember subscribedMember);
+    boolean updateStatus(int id, String status);
+    boolean archiveById(int id);
+    boolean restoreById(int id);
+    boolean deleteById(int id);
 
 }

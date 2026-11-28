@@ -3,8 +3,6 @@ package com.joysistvi.prestigecliapp.view;
 import com.joysistvi.prestigecliapp.model.ClassParticipant;
 import com.joysistvi.prestigecliapp.service.ClassParticipantService;
 
-import java.sql.Timestamp;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -28,11 +26,10 @@ public class ClassParticipantView {
             System.out.println("  [1] View All Active Class Participants");
             System.out.println("  [2] Add Class Participant");
             System.out.println("  [3] Update Participant Status");
-            System.out.println("  [4] View Participants by User ID");
-            System.out.println("  [5] View Participants by Fitness Class ID");
-            System.out.println("  [6] Archive Class Participant");
-            System.out.println("  [7] Restore Class Participant");
-            System.out.println("  [8] Delete Class Participant");
+            System.out.println("  [4] Search Participants");
+            System.out.println("  [5] Archive Class Participant");
+            System.out.println("  [6] Restore Class Participant");
+            System.out.println("  [7] Delete Class Participant");
             System.out.println();
             System.out.println("  [0] Back");
             System.out.println();
@@ -41,14 +38,13 @@ public class ClassParticipantView {
             int choice = promptForInt("Enter your choice: ");
 
             switch (choice) {
-                case 1 -> displayAll();
+                case 1 -> displayAllActive();
                 case 2 -> promptAdd();
                 case 3 -> promptUpdateStatus();
-                case 4 -> promptFindByUserId();
-                case 5 -> promptFindByFitnessClassId();
-                case 6 -> promptArchive();
-                case 7 -> promptRestore();
-                case 8 -> promptDelete();
+                case 4 -> promptSearch();
+                case 5 -> promptArchive();
+                case 6 -> promptRestore();
+                case 7 -> promptDelete();
                 case 0 -> {
                     return;
                 }
@@ -59,26 +55,18 @@ public class ClassParticipantView {
         }
     }
 
-    public void displayAll() {
-        List<ClassParticipant> classParticipants = new ArrayList<>();
-
-        for (ClassParticipant participant : cpService.findAll()) {
-            if (!participant.isArchived()) {
-                classParticipants.add(participant);
-            }
-        }
-
+    public void displayAllActive() {
         printTable("----- Active Class Participants -----",
-                classParticipants,
-                "No class participants found.");
+                cpService.findAllActive(),
+                "No active class participants found.");
     }
 
     private void promptAdd() {
         int userId = promptForInt("Enter user ID: ");
         int fitnessClassId = promptForInt("Enter fitness class ID: ");
 
-        System.out.print("Enter participant status: ");
-        String status = scanner.nextLine();
+        System.out.print("Enter participant status (PENDING/CONFIRMED/CANCELLED): ");
+        String status = scanner.nextLine().trim().toUpperCase();
 
         ClassParticipant classParticipant = new ClassParticipant(
                 userId,
@@ -86,7 +74,7 @@ public class ClassParticipantView {
                 status
         );
 
-        if (cpService.add(classParticipant)) {
+        if (cpService.save(classParticipant)) {
             System.out.println("Class participant added successfully!");
         } else {
             System.out.println("Failed to add class participant.");
@@ -94,12 +82,12 @@ public class ClassParticipantView {
     }
 
     private void promptUpdateStatus() {
-        displayAll();
+        displayAllActive();
 
         int id = promptForInt("Enter class participant ID: ");
 
-        System.out.print("Enter new participant status: ");
-        String status = scanner.nextLine();
+        System.out.print("Enter new participant status (PENDING/CONFIRMED/CANCELLED): ");
+        String status = scanner.nextLine().trim().toUpperCase();
 
         if (cpService.updateStatus(id, status)) {
             System.out.println("Participant status updated successfully!");
@@ -108,24 +96,17 @@ public class ClassParticipantView {
         }
     }
 
-    private void promptFindByUserId() {
-        int userId = promptForInt("Enter user ID: ");
+    private void promptSearch() {
+        System.out.print("Enter keyword: ");
+        String keyword = scanner.nextLine();
 
-        printTable("----- Class Participants by User ID -----",
-                cpService.findByUserId(userId),
-                "No class participants found.");
-    }
-
-    private void promptFindByFitnessClassId() {
-        int fitnessClassId = promptForInt("Enter fitness class ID: ");
-
-        printTable("----- Class Participants by Fitness Class ID -----",
-                cpService.findByFitnessClassId(fitnessClassId),
-                "No class participants found.");
+        printTable("----- Search Results -----",
+                cpService.search(keyword),
+                "No matching class participants found.");
     }
 
     private void promptArchive() {
-        displayAll();
+        displayAllActive();
 
         int id = promptForInt("Enter class participant ID to archive: ");
 
@@ -136,7 +117,7 @@ public class ClassParticipantView {
             return;
         }
 
-        if (cpService.archive(id)) {
+        if (cpService.archiveById(id)) {
             System.out.println("Class participant archived.");
         } else {
             System.out.println("Failed to archive class participant.");
@@ -144,13 +125,7 @@ public class ClassParticipantView {
     }
 
     private void promptRestore() {
-        List<ClassParticipant> archived = new ArrayList<>();
-
-        for (ClassParticipant participant : cpService.findAll()) {
-            if (participant.isArchived()) {
-                archived.add(participant);
-            }
-        }
+        List<ClassParticipant> archived = cpService.findAllArchived();
 
         printTable("----- Archived Class Participants -----",
                 archived,
@@ -162,7 +137,7 @@ public class ClassParticipantView {
 
         int id = promptForInt("Enter class participant ID to restore: ");
 
-        if (cpService.restore(id)) {
+        if (cpService.restoreById(id)) {
             System.out.println("Class participant restored.");
         } else {
             System.out.println("Failed to restore class participant.");
@@ -170,7 +145,7 @@ public class ClassParticipantView {
     }
 
     private void promptDelete() {
-        displayAll();
+        displayAllActive();
 
         int id = promptForInt("Enter class participant ID to delete: ");
 
@@ -181,7 +156,7 @@ public class ClassParticipantView {
             return;
         }
 
-        if (cpService.remove(id)) {
+        if (cpService.deleteById(id)) {
             System.out.println("Class participant deleted.");
         } else {
             System.out.println("Failed to delete class participant.");
@@ -196,22 +171,21 @@ public class ClassParticipantView {
             return;
         }
 
-        System.out.printf("%-5s | %-10s | %-17s | %-22s | %-15s | %-10s%n",
-                "ID", "User ID", "Fitness Class ID", "Enrollment Date", "Status", "Archived");
+        System.out.printf("%-5s | %-20s | %-20s | %-22s | %-15s%n",
+                "ID", "Member", "Class", "Enrollment Date", "Status");
 
-        System.out.println("-".repeat(100));
+        System.out.println("-".repeat(95));
 
-        for (ClassParticipant participant : list) {
-            System.out.printf("%-5d | %-10d | %-17d | %-22s | %-15s | %-10s%n",
-                    participant.getId(),
-                    participant.getUserId(),
-                    participant.getFitnessClassId(),
-                    participant.getEnrollmentDate(),
-                    participant.getStatus(),
-                    participant.isArchived() ? "Yes" : "No");
+        for (ClassParticipant cp : list) {
+            System.out.printf("%-5d | %-20s | %-20s | %-22s | %-15s%n",
+                    cp.getId(),
+                    cp.getMemberName() != null ? cp.getMemberName() : "User #" + cp.getUserId(),
+                    cp.getClassName() != null ? cp.getClassName() : "Class #" + cp.getFitnessClassId(),
+                    cp.getEnrollmentDate(),
+                    cp.getStatus());
         }
 
-        System.out.println("-".repeat(100));
+        System.out.println("-".repeat(95));
     }
 
     private int promptForInt(String msg) {

@@ -14,281 +14,266 @@ public class SubscribedMemberRepositoryImpl implements SubscribedMemberRepositor
 
     private final DbConnection dbConnection;
 
+    private static final String BASE_SELECT =
+            "SELECT sm.id, sm.user_id, sm.membership_plan_id, sm.start_date, " +
+                    "sm.expiration_date, sm.status, sm.is_archived, sm.created_at, " +
+                    "CONCAT(u.first_name, ' ', u.last_name) AS member_name, " +
+                    "mp.plan_name " +
+                    "FROM subscribed_members sm " +
+                    "JOIN users u ON sm.user_id = u.id " +
+                    "JOIN membership_plan mp ON sm.membership_plan_id = mp.id ";
+
     public SubscribedMemberRepositoryImpl(DbConnection dbConnection) {
         this.dbConnection = dbConnection;
     }
 
+    private SubscribedMember mapRow(ResultSet rs) throws SQLException {
+        SubscribedMember sm = new SubscribedMember(
+                rs.getInt("id"),
+                rs.getInt("user_id"),
+                rs.getInt("membership_plan_id"),
+                rs.getDate("start_date"),
+                rs.getDate("expiration_date"),
+                rs.getString("status"),
+                rs.getBoolean("is_archived"),
+                rs.getTimestamp("created_at")
+        );
+        sm.setMemberName(rs.getString("member_name"));
+        sm.setPlanName(rs.getString("plan_name"));
+        return sm;
+    }
+
     @Override
-    public List<SubscribedMember> findAll() {
+    public List<SubscribedMember> findAllActive() {
+        List<SubscribedMember> list = new ArrayList<>();
+        String sql = BASE_SELECT + "WHERE sm.is_archived = 0 ORDER BY sm.id ASC";
 
-        List<SubscribedMember> subscribedMembers = new ArrayList<>();
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
-        String sql = "SELECT * FROM subscribed_members";
-
-        try (Connection connection = dbConnection.connect();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql);
-             ResultSet resultSet = preparedStatement.executeQuery()) {
-
-            while (resultSet.next()) {
-
-                subscribedMembers.add(new SubscribedMember(
-                        resultSet.getInt("id"),
-                        resultSet.getInt("user_id"),
-                        resultSet.getInt("membership_plan_id"),
-                        resultSet.getDate("start_date"),
-                        resultSet.getDate("expiration_date"),
-                        resultSet.getString("status"),
-                        resultSet.getBoolean("is_archived"),
-                        resultSet.getTimestamp("created_at")
-                ));
+            while (rs.next()) {
+                list.add(mapRow(rs));
             }
-
         } catch (SQLException e) {
-            System.out.println("Finding all subscribed members failed" + e.getMessage());
+            System.out.println("Repository Error (findAllActive): " + e.getMessage());
         }
+        return list;
+    }
 
-        return subscribedMembers;
+    @Override
+    public List<SubscribedMember> findAllArchived() {
+        List<SubscribedMember> list = new ArrayList<>();
+        String sql = BASE_SELECT + "WHERE sm.is_archived = 1 ORDER BY sm.id ASC";
+
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                list.add(mapRow(rs));
+            }
+        } catch (SQLException e) {
+            System.out.println("Repository Error (findAllArchived): " + e.getMessage());
+        }
+        return list;
     }
 
     @Override
     public SubscribedMember findById(int id) {
+        String sql = BASE_SELECT + "WHERE sm.id = ?";
 
-        String sql = "SELECT * FROM subscribed_members WHERE id = ?";
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        try (Connection connection = dbConnection.connect();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
-
-            preparedStatement.setInt(1, id);
-
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-
-                if (resultSet.next()) {
-
-                    return new SubscribedMember(
-                            resultSet.getInt("id"),
-                            resultSet.getInt("user_id"),
-                            resultSet.getInt("membership_plan_id"),
-                            resultSet.getDate("start_date"),
-                            resultSet.getDate("expiration_date"),
-                            resultSet.getString("status"),
-                            resultSet.getBoolean("is_archived"),
-                            resultSet.getTimestamp("created_at")
-                    );
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapRow(rs);
                 }
             }
-
         } catch (SQLException e) {
-            System.out.println("Finding subscribed member failed" + e.getMessage());
+            System.out.println("Repository Error (findById): " + e.getMessage());
         }
-
         return null;
     }
 
     @Override
     public List<SubscribedMember> findByUserId(int userId) {
+        List<SubscribedMember> list = new ArrayList<>();
+        String sql = BASE_SELECT + "WHERE sm.user_id = ? ORDER BY sm.id ASC";
 
-        List<SubscribedMember> subscribedMembers = new ArrayList<>();
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        String sql = "SELECT * FROM subscribed_members WHERE user_id = ?";
-
-        try (Connection connection = dbConnection.connect();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
-
-            preparedStatement.setInt(1, userId);
-
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-
-                while (resultSet.next()) {
-
-                    subscribedMembers.add(new SubscribedMember(
-                            resultSet.getInt("id"),
-                            resultSet.getInt("user_id"),
-                            resultSet.getInt("membership_plan_id"),
-                            resultSet.getDate("start_date"),
-                            resultSet.getDate("expiration_date"),
-                            resultSet.getString("status"),
-                            resultSet.getBoolean("is_archived"),
-                            resultSet.getTimestamp("created_at")
-                    ));
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
                 }
             }
-
         } catch (SQLException e) {
-            System.out.println("Finding subscribed members by user ID failed" + e.getMessage());
+            System.out.println("Repository Error (findByUserId): " + e.getMessage());
         }
-
-        return subscribedMembers;
+        return list;
     }
 
     @Override
     public List<SubscribedMember> findByMembershipPlanId(int membershipPlanId) {
+        List<SubscribedMember> list = new ArrayList<>();
+        String sql = BASE_SELECT + "WHERE sm.membership_plan_id = ? ORDER BY sm.id ASC";
 
-        List<SubscribedMember> subscribedMembers = new ArrayList<>();
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        String sql = "SELECT * FROM subscribed_members WHERE membership_plan_id = ?";
-
-        try (Connection connection = dbConnection.connect();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
-
-            preparedStatement.setInt(1, membershipPlanId);
-
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-
-                while (resultSet.next()) {
-
-                    subscribedMembers.add(new SubscribedMember(
-                            resultSet.getInt("id"),
-                            resultSet.getInt("user_id"),
-                            resultSet.getInt("membership_plan_id"),
-                            resultSet.getDate("start_date"),
-                            resultSet.getDate("expiration_date"),
-                            resultSet.getString("status"),
-                            resultSet.getBoolean("is_archived"),
-                            resultSet.getTimestamp("created_at")
-                    ));
+            ps.setInt(1, membershipPlanId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
                 }
             }
-
         } catch (SQLException e) {
-            System.out.println("Finding subscribed members by membership plan ID failed" + e.getMessage());
+            System.out.println("Repository Error (findByMembershipPlanId): " + e.getMessage());
         }
-
-        return subscribedMembers;
+        return list;
     }
 
     @Override
-    public boolean add(SubscribedMember subscribedMember) {
+    public List<SubscribedMember> search(String keyword) {
+        List<SubscribedMember> list = new ArrayList<>();
+        String sql = BASE_SELECT +
+                "WHERE sm.is_archived = 0 AND (" +
+                "CONCAT(u.first_name, ' ', u.last_name) LIKE ? OR " +
+                "mp.plan_name LIKE ? OR sm.status LIKE ?) " +
+                "ORDER BY sm.id ASC";
 
-        String sql = "INSERT INTO subscribed_members (user_id, membership_plan_id, start_date, expiration_date, status, is_archived, created_at) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        try (Connection connection = dbConnection.connect();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+            String pattern = "%" + keyword.trim() + "%";
+            ps.setString(1, pattern);
+            ps.setString(2, pattern);
+            ps.setString(3, pattern);
 
-            preparedStatement.setInt(1, subscribedMember.getUserId());
-            preparedStatement.setInt(2, subscribedMember.getMembershipPlanId());
-            preparedStatement.setDate(3, subscribedMember.getStartDate());
-            preparedStatement.setDate(4, subscribedMember.getExpirationDate());
-            preparedStatement.setString(5, subscribedMember.getStatus());
-            preparedStatement.setBoolean(6, subscribedMember.isArchived());
-            preparedStatement.setTimestamp(7, subscribedMember.getCreatedAt());
-
-            int rowsAffected = preparedStatement.executeUpdate();
-
-            return rowsAffected > 0;
-
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
         } catch (SQLException e) {
-            System.out.println("Adding subscribed member failed" + e.getMessage());
-            return false;
+            System.out.println("Repository Error (search): " + e.getMessage());
         }
+        return list;
     }
 
     @Override
     public boolean save(SubscribedMember subscribedMember) {
+        String sql = "INSERT INTO subscribed_members (user_id, membership_plan_id, start_date, expiration_date, status) " +
+                "VALUES (?, ?, ?, ?, ?)";
 
-        String sql = "INSERT INTO subscribed_members (user_id, membership_plan_id, start_date, expiration_date, status, is_archived, created_at) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        try (Connection connection = dbConnection.connect();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+            ps.setInt(1, subscribedMember.getUserId());
+            ps.setInt(2, subscribedMember.getMembershipPlanId());
+            ps.setDate(3, subscribedMember.getStartDate());
+            ps.setDate(4, subscribedMember.getExpirationDate());
+            ps.setString(5, subscribedMember.getStatus());
 
-            preparedStatement.setInt(1, subscribedMember.getUserId());
-            preparedStatement.setInt(2, subscribedMember.getMembershipPlanId());
-            preparedStatement.setDate(3, subscribedMember.getStartDate());
-            preparedStatement.setDate(4, subscribedMember.getExpirationDate());
-            preparedStatement.setString(5, subscribedMember.getStatus());
-            preparedStatement.setBoolean(6, subscribedMember.isArchived());
-            preparedStatement.setTimestamp(7, subscribedMember.getCreatedAt());
-
-            int rowsAffected = preparedStatement.executeUpdate();
-
-            return rowsAffected > 0;
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            System.out.println("Saving subscribed member failed" + e.getMessage());
+            System.out.println("Repository Error (save): " + e.getMessage());
             return false;
         }
     }
 
     @Override
-    public boolean remove(int id) {
+    public boolean update(SubscribedMember subscribedMember) {
+        String sql = "UPDATE subscribed_members SET user_id = ?, membership_plan_id = ?, " +
+                "start_date = ?, expiration_date = ?, status = ? WHERE id = ?";
 
-        String sql = "DELETE FROM subscribed_members WHERE id = ?";
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        try (Connection connection = dbConnection.connect();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+            ps.setInt(1, subscribedMember.getUserId());
+            ps.setInt(2, subscribedMember.getMembershipPlanId());
+            ps.setDate(3, subscribedMember.getStartDate());
+            ps.setDate(4, subscribedMember.getExpirationDate());
+            ps.setString(5, subscribedMember.getStatus());
+            ps.setInt(6, subscribedMember.getId());
 
-            preparedStatement.setInt(1, id);
-
-            int rowsAffected = preparedStatement.executeUpdate();
-
-            return rowsAffected > 0;
-
-        } catch (SQLException e) {
-            System.out.println("Removing subscribed member failed" + e.getMessage());
-            return false;
-        }
-    }
-
-    @Override
-    public boolean archive(int id) {
-
-        String sql = "UPDATE subscribed_members SET is_archived = 1 WHERE id = ?";
-
-        try (Connection connection = dbConnection.connect();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
-
-            preparedStatement.setInt(1, id);
-
-            int rowsAffected = preparedStatement.executeUpdate();
-
-            return rowsAffected > 0;
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            System.out.println("Archiving subscribed member failed" + e.getMessage());
-            return false;
-        }
-    }
-
-    @Override
-    public boolean restore(int id) {
-
-        String sql = "UPDATE subscribed_members SET is_archived = 0 WHERE id = ?";
-
-        try (Connection connection = dbConnection.connect();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
-
-            preparedStatement.setInt(1, id);
-
-            int rowsAffected = preparedStatement.executeUpdate();
-
-            return rowsAffected > 0;
-
-        } catch (SQLException e) {
-            System.out.println("Restoring subscribed member failed" + e.getMessage());
+            System.out.println("Repository Error (update): " + e.getMessage());
             return false;
         }
     }
 
     @Override
     public boolean updateStatus(int id, String status) {
-
         String sql = "UPDATE subscribed_members SET status = ? WHERE id = ?";
 
-        try (Connection connection = dbConnection.connect();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            preparedStatement.setString(1, status);
-            preparedStatement.setInt(2, id);
+            ps.setString(1, status);
+            ps.setInt(2, id);
 
-            int rowsAffected = preparedStatement.executeUpdate();
-
-            return rowsAffected > 0;
+            return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            System.out.println("Updating subscribed member status failed" + e.getMessage());
+            System.out.println("Repository Error (updateStatus): " + e.getMessage());
             return false;
         }
     }
 
+    @Override
+    public boolean archiveById(int id) {
+        String sql = "UPDATE subscribed_members SET is_archived = 1 WHERE id = ?";
+
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Repository Error (archiveById): " + e.getMessage());
+            return false;
+        }
+    }
+
+    @Override
+    public boolean restoreById(int id) {
+        String sql = "UPDATE subscribed_members SET is_archived = 0 WHERE id = ?";
+
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Repository Error (restoreById): " + e.getMessage());
+            return false;
+        }
+    }
+
+    @Override
+    public boolean deleteById(int id) {
+        String sql = "DELETE FROM subscribed_members WHERE id = ?";
+
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Repository Error (deleteById): " + e.getMessage());
+            return false;
+        }
+    }
 }

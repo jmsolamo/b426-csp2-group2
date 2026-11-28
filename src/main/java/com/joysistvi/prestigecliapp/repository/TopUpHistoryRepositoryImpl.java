@@ -116,7 +116,6 @@ public class TopUpHistoryRepositoryImpl implements TopUpHistoryRepository {
         return null;
     }
 
-    // Direct lookup so TopUpHistory works before MembershipCardRepository is implemented
     @Override
     public int findActiveCardIdByUserId(int userId) {
         String query = "SELECT id FROM membership_card WHERE user_id = ? AND status = 'ACTIVE' AND is_archived = 0 ORDER BY id ASC LIMIT 1";

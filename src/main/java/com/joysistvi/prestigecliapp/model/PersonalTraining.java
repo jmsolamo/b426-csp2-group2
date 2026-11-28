@@ -12,7 +12,6 @@ public class PersonalTraining {
     private boolean archived;
     private Timestamp createdAt;
 
-    // Joined display fields
     private String instructorName;
 
     public PersonalTraining() {

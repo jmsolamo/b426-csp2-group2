@@ -1,64 +1,61 @@
 package com.joysistvi.prestigecliapp.model;
 
+import java.math.BigDecimal;
+import java.sql.Timestamp;
+
 public class MembershipCard {
 
     private int id;
     private int userId;
-    private String cardCode;
-    private double walletBalance;
+    private String cardNo;
+    private BigDecimal balance;
     private String status;
+    private boolean archived;
+    private Timestamp createdAt;
 
-    public MembershipCard() {
-    }
+    private String ownerName;
 
-    public MembershipCard(int id, int userId,
-                          String cardCode,
-                          double walletBalance,
-                          String status) {
-        this.id = id;
+    public MembershipCard() {}
+
+    public MembershipCard(int userId, String cardNo, BigDecimal balance, String status) {
         this.userId = userId;
-        this.cardCode = cardCode;
-        this.walletBalance = walletBalance;
+        this.cardNo = cardNo;
+        this.balance = balance;
         this.status = status;
     }
 
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
+    public MembershipCard(int id, int userId, String cardNo, BigDecimal balance,
+                          String status, boolean archived, Timestamp createdAt) {
         this.id = id;
-    }
-
-    public int getUserId() {
-        return userId;
-    }
-
-    public void setUserId(int userId) {
         this.userId = userId;
-    }
-
-    public String getCardCode() {
-        return cardCode;
-    }
-
-    public void setCardCode(String cardCode) {
-        this.cardCode = cardCode;
-    }
-
-    public double getWalletBalance() {
-        return walletBalance;
-    }
-
-    public void setWalletBalance(double walletBalance) {
-        this.walletBalance = walletBalance;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
+        this.cardNo = cardNo;
+        this.balance = balance;
         this.status = status;
+        this.archived = archived;
+        this.createdAt = createdAt;
     }
+
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+
+    public int getUserId() { return userId; }
+    public void setUserId(int userId) { this.userId = userId; }
+
+    public String getCardNo() { return cardNo; }
+    public void setCardNo(String cardNo) { this.cardNo = cardNo; }
+
+    public BigDecimal getBalance() { return balance; }
+    public void setBalance(BigDecimal balance) { this.balance = balance; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public boolean isArchived() { return archived; }
+    public void setArchived(boolean archived) { this.archived = archived; }
+
+    public Timestamp getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
+
+    public String getOwnerName() { return ownerName; }
+    public void setOwnerName(String ownerName) { this.ownerName = ownerName; }
 }

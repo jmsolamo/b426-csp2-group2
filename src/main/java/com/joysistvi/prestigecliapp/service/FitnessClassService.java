@@ -1,17 +1,35 @@
 package com.joysistvi.prestigecliapp.service;
 
 import com.joysistvi.prestigecliapp.model.FitnessClass;
+
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.sql.Time;
 import java.util.List;
 
 public interface FitnessClassService {
 
-    List<FitnessClass> getAllFitnessClasses();
+    List<FitnessClass> getAllActiveClasses();
 
-    FitnessClass getFitnessClassById(int id);
+    List<FitnessClass> getAllArchivedClasses();
 
-    boolean addFitnessClass(FitnessClass fitnessClass);
+    FitnessClass getClassById(int id);
 
-    boolean updateFitnessClass(FitnessClass fitnessClass);
+    List<FitnessClass> getClassesByInstructorId(int instructorId);
 
-    boolean deleteFitnessClass(int id);
+    boolean createClass(int instructorId, String className, String category, String description,
+                        int durationMinutes, BigDecimal classFee, int capacity,
+                        Date scheduleDate, Time startTime, Time endTime);
+
+    boolean updateClass(int id, int instructorId, String className, String category,
+                        String description, int durationMinutes, BigDecimal classFee,
+                        int capacity, Date scheduleDate, Time startTime, Time endTime, String status);
+
+    boolean archiveClass(int id);
+
+    boolean restoreClass(int id);
+
+    boolean deleteClass(int id);
+
+    List<FitnessClass> searchClasses(String keyword);
 }

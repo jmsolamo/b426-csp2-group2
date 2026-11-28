@@ -1,17 +1,27 @@
 package com.joysistvi.prestigecliapp.service;
 
 import com.joysistvi.prestigecliapp.model.MembershipPlan;
+
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface MembershipPlanService {
 
-    List<MembershipPlan> getAllMembershipPlans();
+    List<MembershipPlan> getAllActivePlans();
 
-    MembershipPlan getMembershipPlanById(int id);
+    List<MembershipPlan> getAllArchivedPlans();
 
-    boolean addMembershipPlan(MembershipPlan membershipPlan);
+    MembershipPlan getPlanById(int id);
 
-    boolean updateMembershipPlan(MembershipPlan membershipPlan);
+    boolean createPlan(String planName, String description, int duration, BigDecimal price);
 
-    boolean deleteMembershipPlan(int id);
+    boolean updatePlan(int id, String planName, String description, int duration, BigDecimal price);
+
+    boolean archivePlan(int id);
+
+    boolean restorePlan(int id);
+
+    boolean deletePlan(int id);
+
+    List<MembershipPlan> searchPlans(String keyword);
 }

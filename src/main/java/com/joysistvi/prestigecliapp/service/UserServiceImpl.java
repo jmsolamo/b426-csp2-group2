@@ -15,8 +15,6 @@ public class UserServiceImpl implements UserService {
         this.userRepository = userRepository;
     }
 
-    // ── Authentication ──────────────────────────────────────
-
     @Override
     public User login(String username, String password) {
         if (username == null || username.trim().isEmpty()) {
@@ -66,8 +64,6 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(newUser);
     }
 
-    // ── Admin: Create instructor ────────────────────────────
-
     @Override
     public boolean createInstructor(String firstName, String lastName, String username,
                                     String email, String password) {
@@ -91,8 +87,6 @@ public class UserServiceImpl implements UserService {
 
         return userRepository.save(instructor);
     }
-
-    // ── Read ────────────────────────────────────────────────
 
     @Override
     public User findById(int id) {
@@ -130,8 +124,6 @@ public class UserServiceImpl implements UserService {
         }
         return userRepository.search(keyword.trim());
     }
-
-    // ── Update ──────────────────────────────────────────────
 
     @Override
     public boolean updateUser(User user) {
@@ -176,8 +168,6 @@ public class UserServiceImpl implements UserService {
         return userRepository.updatePassword(userId, hashedNew);
     }
 
-    // ── Archive / Restore / Delete ──────────────────────────
-
     @Override
     public boolean archiveUser(int id) {
         if (id <= 0) {
@@ -204,8 +194,6 @@ public class UserServiceImpl implements UserService {
         }
         return userRepository.deleteById(id);
     }
-
-    // ── Private validation helpers ──────────────────────────
 
     private boolean isValidRegistrationInput(String firstName, String lastName,
                                              String username, String email, String password) {

@@ -15,7 +15,6 @@ public class UserRepositoryImpl implements UserRepository {
         this.dbConnection = dbConnection;
     }
 
-    // ── Helper: map a ResultSet row to a User object ────────
     private User mapRow(ResultSet rs) throws SQLException {
         return new User(
                 rs.getInt("id"),
@@ -30,8 +29,6 @@ public class UserRepositoryImpl implements UserRepository {
                 rs.getTimestamp("updated_at").toLocalDateTime()
         );
     }
-
-    // ── CREATE ──────────────────────────────────────────────
 
     @Override
     public boolean save(User user) {
@@ -54,8 +51,6 @@ public class UserRepositoryImpl implements UserRepository {
             return false;
         }
     }
-
-    // ── READ ────────────────────────────────────────────────
 
     @Override
     public User findByUsername(String username) {
@@ -197,8 +192,6 @@ public class UserRepositoryImpl implements UserRepository {
         return users;
     }
 
-    // ── UPDATE ──────────────────────────────────────────────
-
     @Override
     public boolean update(User user) {
         String sql = "UPDATE users SET first_name = ?, last_name = ?, username = ?, email = ?, role = ? "
@@ -237,8 +230,6 @@ public class UserRepositoryImpl implements UserRepository {
             return false;
         }
     }
-
-    // ── ARCHIVE / RESTORE / DELETE ──────────────────────────
 
     @Override
     public boolean archiveById(int id) {

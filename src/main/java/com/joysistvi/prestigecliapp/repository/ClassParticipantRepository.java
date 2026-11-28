@@ -6,14 +6,18 @@ import java.util.List;
 
 public interface ClassParticipantRepository {
 
-    public List<ClassParticipant> findAll();
-    public ClassParticipant findById(int id);
-    public List<ClassParticipant> findByUserId(int userId);
-    public List<ClassParticipant> findByFitnessClassId(int fitnessClassId);
-    public boolean add(ClassParticipant classParticipant);
-    public boolean remove(int id);
-    public boolean archive(int id);
-    public boolean restore(int id);
-    public boolean updateStatus(int id, String status);
+    List<ClassParticipant> findAllActive();
+    List<ClassParticipant> findAllArchived();
+    ClassParticipant findById(int id);
+    List<ClassParticipant> findByUserId(int userId);
+    List<ClassParticipant> findByFitnessClassId(int fitnessClassId);
+    List<ClassParticipant> search(String keyword);
+    ClassParticipant findByUserIdAndClassId(int userId, int fitnessClassId);
+    boolean save(ClassParticipant classParticipant);
+    boolean update(ClassParticipant classParticipant);
+    boolean updateStatus(int id, String status);
+    boolean archiveById(int id);
+    boolean restoreById(int id);
+    boolean deleteById(int id);
 
 }

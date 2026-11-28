@@ -18,7 +18,6 @@ public class TrainingBooking {
     private boolean archived;
     private Timestamp createdAt;
 
-    // Joined display fields
     private String memberName;
     private String memberUsername;
     private int instructorId;

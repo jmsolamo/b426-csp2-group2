@@ -10,7 +10,7 @@ public class User {
     private String username;
     private String email;
     private String password;
-    private String role;          // MEMBER, INSTRUCTOR, ADMIN
+    private String role;
     private boolean archived;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

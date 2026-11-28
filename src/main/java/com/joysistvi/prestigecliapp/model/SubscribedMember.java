@@ -14,6 +14,9 @@ public class SubscribedMember {
     private boolean archived;
     private Timestamp createdAt;
 
+    private String memberName;
+    private String planName;
+
 
     public SubscribedMember(int userId, int membershipPlanId, Date startDate,
                              Date expirationDate, String status) {
@@ -100,5 +103,21 @@ public class SubscribedMember {
 
     public void setCreatedAt(Timestamp createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getMemberName() {
+        return memberName;
+    }
+
+    public void setMemberName(String memberName) {
+        this.memberName = memberName;
+    }
+
+    public String getPlanName() {
+        return planName;
+    }
+
+    public void setPlanName(String planName) {
+        this.planName = planName;
     }
 }

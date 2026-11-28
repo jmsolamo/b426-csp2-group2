@@ -7,16 +7,20 @@ import java.sql.Date;
 import java.sql.Time;
 import java.util.ArrayList;
 import java.util.List;
+import com.joysistvi.prestigecliapp.service.TransactionService;
 import java.util.Scanner;
 
 public class TrainingBookingView {
     private final TrainingBookingService bookingService;
     private final PersonalTrainingView ptView;
+    private final TransactionService transactionService;
     private final Scanner scanner;
 
-    public TrainingBookingView(TrainingBookingService bookingService, PersonalTrainingView ptView, Scanner scanner) {
+    public TrainingBookingView(TrainingBookingService bookingService, PersonalTrainingView ptView,
+                               TransactionService transactionService, Scanner scanner) {
         this.bookingService = bookingService;
         this.ptView = ptView;
+        this.transactionService = transactionService;
         this.scanner = scanner;
     }
 
@@ -96,8 +100,8 @@ public class TrainingBookingView {
         Date bookingDate = promptForDate("Enter booking date (YYYY-MM-DD): ");
         Time startTime = promptForTime("Enter start time (HH:MM or HH:MM:SS): ");
         Time endTime = promptForTime("Enter end time (HH:MM or HH:MM:SS): ");
-        if (bookingService.bookSession(userId, ptId, bookingDate, startTime, endTime)) {
-            System.out.println("Personal training session booked successfully!");
+        if (transactionService.bookTraining(userId, ptId, bookingDate, startTime, endTime)) {
+            System.out.println("Personal training session booked and payment deducted!");
         } else {
             System.out.println("Failed to book PT session.");
         }

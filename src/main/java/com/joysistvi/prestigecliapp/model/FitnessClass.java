@@ -1,27 +1,66 @@
 package com.joysistvi.prestigecliapp.model;
 
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.sql.Time;
+import java.sql.Timestamp;
+
 public class FitnessClass {
 
     private int id;
-    private String name;
+    private int instructorId;
+    private String className;
+    private String category;
     private String description;
-    private int categoryId;
-    private int duration;
-    private double price;
-    private int isArchived;
+    private int durationMinutes;
+    private BigDecimal classFee;
+    private int capacity;
+    private Date scheduleDate;
+    private Time startTime;
+    private Time endTime;
+    private String status;
+    private boolean archived;
+    private Timestamp createdAt;
 
-    public FitnessClass() {}
+    private String instructorName;
 
-    public FitnessClass(int id, String name, String description,
-                        int categoryId, int duration,
-                        double price, int isArchived) {
-        this.id = id;
-        this.name = name;
+    public FitnessClass() {
+    }
+
+    public FitnessClass(int instructorId, String className, String category, String description,
+            int durationMinutes, BigDecimal classFee, int capacity,
+            Date scheduleDate, Time startTime, Time endTime, String status) {
+        this.instructorId = instructorId;
+        this.className = className;
+        this.category = category;
         this.description = description;
-        this.categoryId = categoryId;
-        this.duration = duration;
-        this.price = price;
-        this.isArchived = isArchived;
+        this.durationMinutes = durationMinutes;
+        this.classFee = classFee;
+        this.capacity = capacity;
+        this.scheduleDate = scheduleDate;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.status = status;
+    }
+
+    public FitnessClass(int id, int instructorId, String className, String category, String description,
+            int durationMinutes, BigDecimal classFee, int capacity,
+            Date scheduleDate, Time startTime, Time endTime, String status,
+            boolean archived, Timestamp createdAt) {
+        this.id = id;
+        this.instructorId = instructorId;
+        this.className = className;
+        this.category = category;
+        this.description = description;
+        this.durationMinutes = durationMinutes;
+        this.classFee = classFee;
+        this.capacity = capacity;
+        this.scheduleDate = scheduleDate;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.status = status;
+        this.archived = archived;
+        this.createdAt = createdAt;
     }
 
     public int getId() {
@@ -32,12 +71,28 @@ public class FitnessClass {
         this.id = id;
     }
 
-    public String getName() {
-        return name;
+    public int getInstructorId() {
+        return instructorId;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setInstructorId(int instructorId) {
+        this.instructorId = instructorId;
+    }
+
+    public String getClassName() {
+        return className;
+    }
+
+    public void setClassName(String className) {
+        this.className = className;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
     }
 
     public String getDescription() {
@@ -48,37 +103,83 @@ public class FitnessClass {
         this.description = description;
     }
 
-    public int getCategoryId() {
-        return categoryId;
+    public int getDurationMinutes() {
+        return durationMinutes;
     }
 
-    public void setCategoryId(int categoryId) {
-        this.categoryId = categoryId;
+    public void setDurationMinutes(int durationMinutes) {
+        this.durationMinutes = durationMinutes;
     }
 
-    public int getDuration() {
-        return duration;
+    public BigDecimal getClassFee() {
+        return classFee;
     }
 
-    public void setDuration(int duration) {
-        this.duration = duration;
+    public void setClassFee(BigDecimal classFee) {
+        this.classFee = classFee;
     }
 
-    public double getPrice() {
-        return price;
+    public int getCapacity() {
+        return capacity;
     }
 
-    public void setPrice(double price) {
-        this.price = price;
+    public void setCapacity(int capacity) {
+        this.capacity = capacity;
     }
 
-    public int getIsArchived() {
-        return isArchived;
+    public Date getScheduleDate() {
+        return scheduleDate;
     }
 
-    public void setIsArchived(int isArchived) {
-        this.isArchived = isArchived;
+    public void setScheduleDate(Date scheduleDate) {
+        this.scheduleDate = scheduleDate;
     }
 
-    // Generate getters and setters
+    public Time getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(Time startTime) {
+        this.startTime = startTime;
+    }
+
+    public Time getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(Time endTime) {
+        this.endTime = endTime;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public boolean isArchived() {
+        return archived;
+    }
+
+    public void setArchived(boolean archived) {
+        this.archived = archived;
+    }
+
+    public Timestamp getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Timestamp createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public String getInstructorName() {
+        return instructorName;
+    }
+
+    public void setInstructorName(String instructorName) {
+        this.instructorName = instructorName;
+    }
 }

@@ -13,7 +13,6 @@ public class TopUpHistory {
     private String status;
     private Timestamp topupDate;
 
-    // Joined display fields
     private int userId;
     private String memberName;
     private String cardNo;

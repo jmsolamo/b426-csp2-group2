@@ -12,6 +12,9 @@ public class ClassParticipant{
     private boolean archived;
     private Timestamp createdAt;
 
+    private String memberName;
+    private String className;
+
 
     public ClassParticipant(int userId, int fitnessClassId, String status) {
         this.userId = userId;
@@ -85,5 +88,21 @@ public class ClassParticipant{
 
     public void setCreatedAt(Timestamp createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getMemberName() {
+        return memberName;
+    }
+
+    public void setMemberName(String memberName) {
+        this.memberName = memberName;
+    }
+
+    public String getClassName() {
+        return className;
+    }
+
+    public void setClassName(String className) {
+        this.className = className;
     }
 }

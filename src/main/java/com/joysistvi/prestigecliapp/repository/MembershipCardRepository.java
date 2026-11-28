@@ -1,17 +1,31 @@
 package com.joysistvi.prestigecliapp.repository;
 
 import com.joysistvi.prestigecliapp.model.MembershipCard;
+
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface MembershipCardRepository {
 
-    List<MembershipCard> findAll();
+    List<MembershipCard> findAllActive();
+
+    List<MembershipCard> findAllArchived();
 
     MembershipCard findById(int id);
 
-    boolean save(MembershipCard membershipCard);
+    MembershipCard findActiveByUserId(int userId);
 
-    boolean update(MembershipCard membershipCard);
+    boolean save(MembershipCard card);
 
-    boolean delete(int id);
+    boolean update(MembershipCard card);
+
+    boolean updateBalance(int id, BigDecimal newBalance);
+
+    boolean archiveById(int id);
+
+    boolean restoreById(int id);
+
+    boolean deleteById(int id);
+
+    List<MembershipCard> search(String keyword);
 }

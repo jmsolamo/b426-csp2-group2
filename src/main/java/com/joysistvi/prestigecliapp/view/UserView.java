@@ -3,7 +3,6 @@ package com.joysistvi.prestigecliapp.view;
 import com.joysistvi.prestigecliapp.model.User;
 import com.joysistvi.prestigecliapp.service.UserService;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -63,27 +62,33 @@ public class UserView {
         while (true) {
             clearScreen();
             System.out.println("\n========================================");
-            System.out.println("         MANAGE ALL USERS");
+            System.out.println("           USER MANAGEMENT");
             System.out.println("========================================");
-            System.out.println("1. View All Active Users");
-            System.out.println("2. View All Archived Users");
-            System.out.println("3. Search Users");
-            System.out.println("4. Archive User");
-            System.out.println("5. Restore User");
-            System.out.println("6. Delete User");
-            System.out.println("0. Back");
+            System.out.println();
+            System.out.println("  [1] View All Active Users");
+            System.out.println("  [2] Create Instructor Account");
+            System.out.println("  [3] Search Users");
+            System.out.println("  [4] Archive User");
+            System.out.println("  [5] Restore User");
+            System.out.println("  [6] Delete User");
+            System.out.println();
+            System.out.println("  [0] Back");
+            System.out.println();
+            System.out.println("----------------------------------------");
 
             int choice = promptForInt("Enter your choice: ");
             switch (choice) {
-                case 1 -> displayUsers("Active Users", userService.getAllActiveUsers());
-                case 2 -> displayUsers("Archived Users", userService.getAllArchivedUsers());
+                case 1 -> displayAllActive();
+                case 2 -> promptCreateInstructor();
                 case 3 -> promptSearchUsers();
                 case 4 -> promptArchiveUser();
                 case 5 -> promptRestoreUser();
                 case 6 -> promptDeleteUser();
                 case 0 -> { return; }
-                default -> System.out.println("Invalid option. Please try again.");
+                default -> System.out.println("Invalid option.");
             }
+
+            pressEnterToContinue();
         }
     }
 
@@ -105,14 +110,12 @@ public class UserView {
         } else {
             System.out.println("Failed to create instructor account.");
         }
-        pressEnterToContinue();
     }
 
     public void showPersonalDetails(User currentUser) {
         User user = userService.findById(currentUser.getId());
         if (user == null) {
             System.out.println("Error: Could not load your details.");
-            pressEnterToContinue();
             return;
         }
 
@@ -143,7 +146,6 @@ public class UserView {
 
         if (!newPassword.equals(confirmPassword)) {
             System.out.println("Error: Passwords do not match.");
-            pressEnterToContinue();
             return;
         }
 
@@ -152,7 +154,20 @@ public class UserView {
         } else {
             System.out.println("Failed to change password.");
         }
-        pressEnterToContinue();
+    }
+
+    private void displayAllActive() {
+        printTable("----- Active Users -----",
+                userService.getAllActiveUsers(),
+                "No active users found.");
+    }
+
+    private void promptSearchUsers() {
+        System.out.print("\nEnter search keyword: ");
+        String keyword = scanner.nextLine();
+        printTable("----- Search Results -----",
+                userService.searchUsers(keyword),
+                "No matching users found.");
     }
 
     private void promptUpdatePersonalInfo(User user) {
@@ -173,79 +188,99 @@ public class UserView {
         } else {
             System.out.println("Failed to update personal info.");
         }
-        pressEnterToContinue();
-    }
-
-    private void displayUsers(String title, List<User> users) {
-        List<String[]> rows = new ArrayList<>();
-        for (User u : users) {
-            rows.add(new String[]{
-                    String.valueOf(u.getId()), u.getFullName(),
-                    u.getUsername(), u.getEmail(), u.getRole()
-            });
-        }
-        pressEnterToContinue();
-    }
-
-    private void promptSearchUsers() {
-        System.out.print("\nEnter search keyword: ");
-        String keyword = scanner.nextLine();
-        List<User> results = userService.searchUsers(keyword);
-        displayUsers("Search Results", results);
     }
 
     private void promptArchiveUser() {
-        int id = promptForInt("\nEnter User ID to archive: ");
-        System.out.print("Are you sure? (Y/N): ");
-        String confirm = scanner.nextLine();
-        if ("Y".equalsIgnoreCase(confirm)) {
-            if (userService.archiveUser(id)) {
-                System.out.println("User archived successfully.");
-            } else {
-                System.out.println("Failed to archive user.");
-            }
-        } else {
+        displayAllActive();
+
+        int id = promptForInt("Enter User ID to archive: ");
+
+        System.out.print("Confirm archive ID " + id + "? (Y/N): ");
+        if (!"Y".equalsIgnoreCase(scanner.nextLine().trim())) {
             System.out.println("Archive cancelled.");
+            return;
         }
-        pressEnterToContinue();
+
+        if (userService.archiveUser(id)) {
+            System.out.println("User archived successfully.");
+        } else {
+            System.out.println("Failed to archive user.");
+        }
     }
 
     private void promptRestoreUser() {
-        int id = promptForInt("\nEnter User ID to restore: ");
+        List<User> archived = userService.getAllArchivedUsers();
+
+        printTable("----- Archived Users -----",
+                archived,
+                "No archived users found.");
+
+        if (archived.isEmpty()) {
+            return;
+        }
+
+        int id = promptForInt("Enter User ID to restore: ");
+
         if (userService.restoreUser(id)) {
             System.out.println("User restored successfully.");
         } else {
             System.out.println("Failed to restore user.");
         }
-        pressEnterToContinue();
     }
 
     private void promptDeleteUser() {
-        int id = promptForInt("\nEnter User ID to delete: ");
+        displayAllActive();
+
+        int id = promptForInt("Enter User ID to delete: ");
+
         System.out.print("Are you sure? This cannot be undone. (Y/N): ");
-        String confirm = scanner.nextLine();
-        if ("Y".equalsIgnoreCase(confirm)) {
-            if (userService.deleteUser(id)) {
-                System.out.println("User deleted successfully.");
-            } else {
-                System.out.println("Failed to delete user.");
-            }
-        } else {
+        if (!"Y".equalsIgnoreCase(scanner.nextLine().trim())) {
             System.out.println("Delete cancelled.");
+            return;
         }
-        pressEnterToContinue();
+
+        if (userService.deleteUser(id)) {
+            System.out.println("User deleted successfully.");
+        } else {
+            System.out.println("Failed to delete user.");
+        }
     }
 
-    private int promptForInt(String prompt) {
-        System.out.print(prompt);
-        while (!scanner.hasNextInt()) {
-            System.out.println("Invalid input. Please enter a number.");
-            scanner.nextLine();
-            System.out.print(prompt);
+    private void printTable(String header, List<User> users, String emptyMsg) {
+        System.out.println("\n" + header);
+
+        if (users == null || users.isEmpty()) {
+            System.out.println(emptyMsg);
+            return;
         }
-        int value = scanner.nextInt();
-        scanner.nextLine(); // consume newline
-        return value;
+
+        System.out.printf("%-5s | %-25s | %-15s | %-25s | %-12s%n",
+                "ID", "Full Name", "Username", "Email", "Role");
+
+        System.out.println("-".repeat(95));
+
+        for (User u : users) {
+            System.out.printf("%-5d | %-25s | %-15s | %-25s | %-12s%n",
+                    u.getId(),
+                    u.getFullName(),
+                    u.getUsername(),
+                    u.getEmail(),
+                    u.getRole());
+        }
+
+        System.out.println("-".repeat(95));
+    }
+
+    private int promptForInt(String msg) {
+        while (true) {
+            System.out.print(msg);
+
+            try {
+                return Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid number. Try again.");
+            }
+        }
     }
 
     private void pressEnterToContinue() {

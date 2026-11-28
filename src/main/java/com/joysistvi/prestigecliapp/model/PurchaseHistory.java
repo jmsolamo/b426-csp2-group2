@@ -12,6 +12,9 @@ public class PurchaseHistory {
     private String status;
     private Timestamp purchaseDate;
 
+    private String cardNo;
+    private String memberName;
+
 
     public PurchaseHistory(int membershipCardId, String purchaseReference, String purchaseType, int itemId, double amount,
                            String status, Timestamp purchaseDate) {
@@ -99,5 +102,21 @@ public class PurchaseHistory {
 
     public void setPurchaseDate(Timestamp purchaseDate) {
         this.purchaseDate = purchaseDate;
+    }
+
+    public String getCardNo() {
+        return cardNo;
+    }
+
+    public void setCardNo(String cardNo) {
+        this.cardNo = cardNo;
+    }
+
+    public String getMemberName() {
+        return memberName;
+    }
+
+    public void setMemberName(String memberName) {
+        this.memberName = memberName;
     }
 }
